@@ -96,7 +96,32 @@ sidebarLayout(
   )
 )
 
+),
+
+
+tabPanel("Scatter Plot",
+         
+         sidebarLayout(
+           sidebarPanel(
+             selectInput("Y_Variable", "Y Variable:",
+                         choices = names(dig)[sapply(dig, is.numeric)]),
+             selectInput("X_Variable", "X Variable:",
+                         choices = names(dig)[sapply(dig, is.numeric)])
+             
+           ),
+           
+           # Show a plot of the generated distribution
+           mainPanel(
+             plotOutput("ScatterPlot")
+           )
+         )
+         
 )
+
+
+
+
+
 )
 
 
@@ -142,6 +167,13 @@ server <- function(input, output) {
       summary_data <- summary(dig[[selected_var]])
       summary_df <- data.frame(Statistic = names(summary_data), Value = as.numeric(summary_data))
       datatable(summary_df, options = list(pageLength = 5))
+    })
+    
+    output$ScatterPlot <- renderPlot({
+      req(input$X_Variable, input$Y_Variable)
+      ggplot(dig, aes(x = .data[[input$X_Variable]], y = .data[[input$Y_Variable]]))+
+        geom_point(colour = "purple", na.rm = TRUE)+
+        labs(title = "Scatter Plot of chosen variables")
     })
     
     
