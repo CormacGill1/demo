@@ -118,7 +118,8 @@ server <- function(input, output) {
     output$BoxPlot <- renderPlot({
       req(input$X_Variable, input$Y_Variable)
       ggplot(dig, aes(x = .data[[input$X_Variable]], y = .data[[input$Y_Variable]]))+
-        geom_boxplot(colour = "purple", na.rm = TRUE, title(main = "Box Plot of chosen variables"))
+        geom_boxplot(colour = "purple", na.rm = TRUE)+
+        labs(title = "Box Plot of chosen variables")
     })
     
     
