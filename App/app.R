@@ -19,7 +19,8 @@ dig <-dig %>%
     WHF      = factor(WHF,levels = c(0, 1), labels = c("No", "Yes")),
     DIG      = factor(DIG,levels = c(0, 1), labels = c("No", "Yes")),
     HOSP     = factor(HOSP,levels = c(0, 1), labels = c("No", "Yes")),
-    DEATH    = factor(DEATH,levels = c(0, 1), labels = c("Alive", "Dead"))
+    DEATH    = factor(DEATH,levels = c(0, 1), labels = c("Alive", "Dead")),
+    Month = round(DEATHDAY / 30)
   )
 
 
@@ -119,9 +120,11 @@ tabPanel("Scatter Plot",
            )
          )
          
-)
+),
 
+tabPanel("Linear Model"),
 
+tabPanel("Kaplan Meier Curves")
 
 
 
