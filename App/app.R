@@ -3,6 +3,7 @@
 library(shiny)
 library(tidyverse)
 library(DT)
+library(survival)
 # I only selected the variables from our previous assignment but we can change this to include all the others maybe
 # just picking these for now
 dig <- read.csv("DIG.csv") %>%
@@ -19,7 +20,8 @@ dig <-dig %>%
     WHF      = factor(WHF,levels = c(0, 1), labels = c("No", "Yes")),
     DIG      = factor(DIG,levels = c(0, 1), labels = c("No", "Yes")),
     HOSP     = factor(HOSP,levels = c(0, 1), labels = c("No", "Yes")),
-    DEATH    = factor(DEATH,levels = c(0, 1), labels = c("Alive", "Dead"))
+    DEATH    = factor(DEATH,levels = c(0, 1), labels = c("Alive", "Dead")),
+    Month = round(DEATHDAY / 30)
   )
 
 
@@ -119,9 +121,14 @@ tabPanel("Scatter Plot",
            )
          )
          
-)
+),
 
+tabPanel("Linear Model"),
 
+tabPanel("Kaplan Meier Curves",
+mainPanel(
+  plotOutput("KaplanMeier")
+))
 
 
 
@@ -186,6 +193,22 @@ server <- function(input, output) {
         geom_point(colour = "purple", na.rm = TRUE)+
         labs(title = "Scatter Plot of chosen variables")
     })
+    
+    output$KaplanMeier <- renderPlot({
+      survivalCVD <- survfit(Surv(Month, DEATH == 1 | DEATH == "Dead") ~ TRTMT + CVD, data = dig)
+    
+    plot(survivalCVD, xlab = "Month", ylab = "Survival prob",
+         main = "Kaplan Meier Curve by Treatment Group and CVD",
+         col = c("#b320d7", "#f7cd55", "#b320d7", "#f7cd55"),
+         lty = c(1, 1, 2, 2), lwd = 2)
+    
+    legend("bottomleft",
+           legend = c("Placebo, No CVD", "Placebo, CVD", "Digoxin, No CVD", "Digoxin, CVD"),
+           col = c("#b320d7", "#f7cd55", "#b320d7", "#f7cd55"),
+           lty = c(1, 1, 2, 2), lwd = 2)
+    })
+    
+    
     
     
 }
