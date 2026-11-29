@@ -64,14 +64,17 @@ ui <- navbarPage("DIG Data",
                         min = 1,
                         max = 50,
                         value = 30),
-            selectInput("HistogramVariable", "Variable:",
-                        choices = names(dig)[sapply(dig, is.numeric)])
+            selectInput("HistogramVariable", "Histogram Variable:",
+                        choices = names(dig)[sapply(dig, is.numeric)]),
+            selectInput("BarChartVariable", "Bar Chart Variable:",
+                        choices = names(dig)[sapply(dig, is.factor)])
             
         ),
 
         # Show a plot of the generated distribution
         mainPanel(
-          plotOutput("distPlot")
+          plotOutput("distPlot"),
+          plotOutput("BarPlot")
         )
     )
 ),
@@ -135,10 +138,18 @@ server <- function(input, output) {
         bins <- seq(min(x, na.rm = TRUE), max(x, na.rm = TRUE), length.out = input$bins + 1)
 
         # draw the histogram with the specified number of bins
-        hist(x, breaks = bins, col = 'Purple', border = 'white',
+        hist(x, breaks = bins, col = 'Purple', border = 'black',
              xlab = input$HistogramVariable,
              main = 'Histogram of Chosen Variable')
     })
+    
+    output$BarPlot <- renderPlot({
+      req(input$BarChartVariable)
+      ggplot(dig, aes(x = .data[[input$BarChartVariable]]))+
+        geom_bar(fill = "purple",colour = "black", na.rm = TRUE)+
+        labs(title = "Bar Plot of chosen variable")
+    })
+    
     
     output$BoxPlot <- renderPlot({
       req(input$X_Variable, input$Y_Variable)
