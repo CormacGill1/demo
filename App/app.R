@@ -126,11 +126,14 @@ tabPanel("Scatter Plot",
 tabPanel("Linear Model"),
 
 
+
 tabPanel("Kaplan Meier Curves",
 mainPanel(
   plotOutput("KaplanMeier")
 ))
 
+
+tabPanel("Kaplan Meier Curves")
 
 
 
