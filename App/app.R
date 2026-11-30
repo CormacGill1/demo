@@ -133,8 +133,6 @@ mainPanel(
 ))
 
 
-tabPanel("Kaplan Meier Curves")
-
 
 
 )
