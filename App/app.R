@@ -38,7 +38,7 @@ ui <- navbarPage("DIG Data",
                  tabPanel("Data Info Tab",
                           sidebarLayout(
                             sidebarPanel(
-                              p("This app can be used to explore the DIG dataset. The DIG dataset contains data...")
+                              p("This app can be used to explore the DIG dataset. The DIG dataset contains the data from the DIG trial which was done to examine the safety and efficacy of Digoxin in treating patients with congestive heart failure in sinus rhythm.")
                             ),
                             mainPanel(
                               DT :: dataTableOutput("dataDisplay")
@@ -130,7 +130,7 @@ tabPanel("Linear Model",
 
 
 
-tabPanel("Kaplan Meier Curves",
+tabPanel("Survival Analysis",
 mainPanel(
   plotOutput("KaplanMeier")
 ))
@@ -221,9 +221,6 @@ server <- function(input, output) {
     })
 
 }
-
-
-
 
 
 
