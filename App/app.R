@@ -125,14 +125,12 @@ tabPanel("Scatter Plot",
 
 tabPanel("Linear Model"),
 
-<<<<<<< HEAD
+
 tabPanel("Kaplan Meier Curves",
 mainPanel(
   plotOutput("KaplanMeier")
 ))
-=======
-tabPanel("Kaplan Meier Curves")
->>>>>>> ea5052910c594218a78166a219f52036102ca9e6
+
 
 
 
@@ -213,7 +211,6 @@ server <- function(input, output) {
     })
     
 
-    #testing
 }
 
 
