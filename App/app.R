@@ -208,8 +208,7 @@ server <- function(input, output) {
            lty = c(1, 1, 2, 2), lwd = 2)
     })
     
-    
-    
+
     
 }
 
