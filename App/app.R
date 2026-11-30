@@ -123,7 +123,10 @@ tabPanel("Scatter Plot",
          
 ),
 
-tabPanel("Linear Model"),
+tabPanel("Linear Model",
+         mainPanel(
+           plotOutput("LinearModel")
+         )),
 
 
 
@@ -131,8 +134,6 @@ tabPanel("Kaplan Meier Curves",
 mainPanel(
   plotOutput("KaplanMeier")
 ))
-
-
 
 
 )
@@ -211,6 +212,13 @@ server <- function(input, output) {
            lty = c(1, 1, 2, 2), lwd = 2)
     })
     
+    output$LinearModel <- renderPlot({
+      ggplot(dig, aes(x = SYSBP, y = DIABP)) +
+      geom_point(alpha=0.5, colour = "#b320d7") +
+      geom_smooth(method = "lm", colour = "#f7cd55") +
+      labs(title = "Systolic vs Diastolic Blood Pressure",
+           x = "Systolic BP", y = "Diastolic BP")
+    })
 
 }
 
