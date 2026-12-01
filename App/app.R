@@ -88,9 +88,9 @@ ui <- navbarPage("DIG Data",
                           
                           sidebarLayout(
                             sidebarPanel(
-                              selectInput("Y_Variable", "Y Variable:",
+                              selectInput("Y_VariableBoxPlot", "Y Variable:",
                                           choices = names(dig)[sapply(dig, is.numeric)]),
-                              selectInput("X_Variable", "X Variable:",
+                              selectInput("X_VariableBoxPlot", "X Variable:",
                                           choices = names(dig)[sapply(dig, is.factor)])
                               
                             ),
@@ -166,8 +166,8 @@ server <- function(input, output) {
   
   
   output$BoxPlot <- renderPlot({
-    req(input$X_Variable, input$Y_Variable)
-    ggplot(dig, aes(x = .data[[input$X_Variable]], y = .data[[input$Y_Variable]]))+
+    req(input$X_VariableBoxPlot, input$Y_VariableBoxPlot)
+    ggplot(dig, aes(x = .data[[input$X_VariableBoxPlot]], y = .data[[input$Y_VariableBoxPlot]]))+
       geom_boxplot(colour = "purple", na.rm = TRUE)+
       labs(title = "Box Plot of chosen variables")
   })
