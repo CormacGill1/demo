@@ -54,169 +54,174 @@ ui <- navbarPage("DIG Data",
                  ),
                  
                  
+                 
+                 # Application title
+                 tabPanel("Variable Distributions",
+                          
+                          # Sidebar with a slider input for number of bins 
+                          sidebarLayout(
+                            sidebarPanel(
+                              sliderInput("bins",
+                                          "Number of bins:",
+                                          min = 1,
+                                          max = 50,
+                                          value = 30),
+                              selectInput("HistogramVariable", "Histogram Variable:",
+                                          choices = names(dig)[sapply(dig, is.numeric)]),
+                              selectInput("BarChartVariable", "Bar Chart Variable:",
+                                          choices = names(dig)[sapply(dig, is.factor)])
+                              
+                            ),
+                            
+                            # Show a plot of the generated distribution
+                            mainPanel(
+                              plotOutput("distPlot"),
+                              plotOutput("BarPlot")
+                            )
+                          )
+                 ),
+                 
+                 
+                 
+                 
+                 tabPanel("Box Plot",
+                          
+                          sidebarLayout(
+                            sidebarPanel(
+                              selectInput("Y_Variable", "Y Variable:",
+                                          choices = names(dig)[sapply(dig, is.numeric)]),
+                              selectInput("X_Variable", "X Variable:",
+                                          choices = names(dig)[sapply(dig, is.factor)])
+                              
+                            ),
+                            
+                            # Show a plot of the generated distribution
+                            mainPanel(
+                              plotOutput("BoxPlot")
+                            )
+                          )
+                          
+                 ),
+                 
+                 
+                 tabPanel("Regression Analysis",
+                          
+                          sidebarLayout(
+                            sidebarPanel(
+                              selectInput("Y_Variable", "Y Variable:",
+                                          choices = names(dig)[sapply(dig, is.numeric)]),
+                              selectInput("X_Variable", "X Variable:",
+                                          choices = names(dig)[sapply(dig, is.numeric)])
+                              
+                            ),
+                            
+                            # Show a plot of the generated distribution
+                            mainPanel(
+                              plotOutput("ScatterPlot")
+                            )
+                          )
+                          
+                 ),
+                 
+                 
+                 
+                 
+                 tabPanel("Survival Analysis",
+                          sidebarLayout(
+                            sidebarPanel(
+                              selectInput("surv_group", "Compare survival by:",
+                                          choices = c("TRTMT", "SEX", "HYPERTEN", "CVD", "WHF", "DIG", "HOSP")),
+                              sliderInput("surv_month", "Choose a month:",
+                                          min = 0, max = max(dig$Month), value = 12)
+                            ),
+                            mainPanel(
+                              plotOutput("KaplanMeier"),
+                              tableOutput("SurvivalAtMonth")
+                            )
+                          )
+                 )
 
-    # Application title
-    tabPanel("Variable Distributions",
-
-    # Sidebar with a slider input for number of bins 
-    sidebarLayout(
-        sidebarPanel(
-            sliderInput("bins",
-                        "Number of bins:",
-                        min = 1,
-                        max = 50,
-                        value = 30),
-            selectInput("HistogramVariable", "Histogram Variable:",
-                        choices = names(dig)[sapply(dig, is.numeric)]),
-            selectInput("BarChartVariable", "Bar Chart Variable:",
-                        choices = names(dig)[sapply(dig, is.factor)])
-            
-        ),
-
-        # Show a plot of the generated distribution
-        mainPanel(
-          plotOutput("distPlot"),
-          plotOutput("BarPlot")
-        )
-    )
-),
-
-
-
-
-tabPanel("Box Plot",
-
-sidebarLayout(
-  sidebarPanel(
-    selectInput("Y_Variable", "Y Variable:",
-                choices = names(dig)[sapply(dig, is.numeric)]),
-    selectInput("X_Variable", "X Variable:",
-                choices = names(dig)[sapply(dig, is.factor)])
-    
-  ),
-  
-  # Show a plot of the generated distribution
-  mainPanel(
-    plotOutput("BoxPlot")
-  )
 )
-
-),
-
-
-tabPanel("Regression Analysis",
-         
-         sidebarLayout(
-           sidebarPanel(
-             selectInput("Y_Variable", "Y Variable:",
-                         choices = names(dig)[sapply(dig, is.numeric)]),
-             selectInput("X_Variable", "X Variable:",
-                         choices = names(dig)[sapply(dig, is.numeric)])
-             
-           ),
-           
-           # Show a plot of the generated distribution
-           mainPanel(
-             plotOutput("ScatterPlot")
-           )
-         )
-         
-),
-
-
-
-
-
-tabPanel("Survival Analysis",
-mainPanel(
-  plotOutput("KaplanMeier")
-))
-
-
-)
-
-
 
 # Server
 server <- function(input, output) {
-
-    output$distPlot <- renderPlot({
-      req(input$HistogramVariable)
-        x    <- dig[[input$HistogramVariable]]
-        bins <- seq(min(x, na.rm = TRUE), max(x, na.rm = TRUE), length.out = input$bins + 1)
-
-        # draw the histogram with the specified number of bins
-        hist(x, breaks = bins, col = 'Purple', border = 'black',
-             xlab = input$HistogramVariable,
-             main = 'Histogram of Chosen Variable')
-    })
+  
+  output$distPlot <- renderPlot({
+    req(input$HistogramVariable)
+    x    <- dig[[input$HistogramVariable]]
+    bins <- seq(min(x, na.rm = TRUE), max(x, na.rm = TRUE), length.out = input$bins + 1)
     
-    output$BarPlot <- renderPlot({
-      req(input$BarChartVariable)
-      ggplot(dig, aes(x = .data[[input$BarChartVariable]]))+
-        geom_bar(fill = "purple",colour = "black", na.rm = TRUE)+
-        labs(title = "Bar Plot of chosen variable")
-    })
-    
-    
-    output$BoxPlot <- renderPlot({
-      req(input$X_Variable, input$Y_Variable)
-      ggplot(dig, aes(x = .data[[input$X_Variable]], y = .data[[input$Y_Variable]]))+
-        geom_boxplot(colour = "purple", na.rm = TRUE)+
-        labs(title = "Box Plot of chosen variables")
-    })
-    
-    
-    
-    output$dataDisplay <- DT :: renderDataTable({
-      datatable(
-        dig,
-        options = list(
-          pageLength = 5,      # Set rows per page
-          autoWidth = TRUE,    # Auto-adjust column widths
-          searching = TRUE,    # Enable data filtering
-          ordering = TRUE    # Enable column sorting,
+    # draw the histogram with the specified number of bins
+    hist(x, breaks = bins, col = 'Purple', border = 'black',
+         xlab = input$HistogramVariable,
+         main = 'Histogram of Chosen Variable')
+  })
+  
+  output$BarPlot <- renderPlot({
+    req(input$BarChartVariable)
+    ggplot(dig, aes(x = .data[[input$BarChartVariable]]))+
+      geom_bar(fill = "purple",colour = "black", na.rm = TRUE)+
+      labs(title = "Bar Plot of chosen variable")
+  })
+  
+  
+  output$BoxPlot <- renderPlot({
+    req(input$X_Variable, input$Y_Variable)
+    ggplot(dig, aes(x = .data[[input$X_Variable]], y = .data[[input$Y_Variable]]))+
+      geom_boxplot(colour = "purple", na.rm = TRUE)+
+      labs(title = "Box Plot of chosen variables")
+  })
+  
+  
+  
+  output$dataDisplay <- DT :: renderDataTable({
+    datatable(
+      dig,
+      options = list(
+        pageLength = 5,      # Set rows per page
+        autoWidth = TRUE,    # Auto-adjust column widths
+        searching = TRUE,    # Enable data filtering
+        ordering = TRUE    # Enable column sorting,
       ))
-      
-      
-    })
     
-    output$SummaryStatsTable <- renderDT({
-      selected_var <- input$summary_var
-      summary_data <- summary(dig[[selected_var]])
-      summary_df <- data.frame(Statistic = names(summary_data), Value = as.numeric(summary_data))
-      datatable(summary_df, options = list(pageLength = 5))
-    })
     
-    output$ScatterPlot <- renderPlot({
-      req(input$X_Variable, input$Y_Variable)
-      ggplot(dig, aes(x = .data[[input$X_Variable]], y = .data[[input$Y_Variable]]))+
-        geom_point(colour = "purple", na.rm = TRUE)+
-        labs(title = "Scatter Plot of chosen variables")
-    })
+  })
+  
+  output$SummaryStatsTable <- renderDT({
+    selected_var <- input$summary_var
+    summary_data <- summary(dig[[selected_var]])
+    summary_df <- data.frame(Statistic = names(summary_data), Value = as.numeric(summary_data))
+    datatable(summary_df, options = list(pageLength = 5))
+  })
+  
+  output$ScatterPlot <- renderPlot({
+    req(input$X_Variable, input$Y_Variable)
+    ggplot(dig, aes(x = .data[[input$X_Variable]], y = .data[[input$Y_Variable]]))+
+      geom_point(colour = "purple", na.rm = TRUE)+
+      labs(title = "Scatter Plot of chosen variables")
+  })
+  
+  output$KaplanMeier <- renderPlot({
+    formula <- as.formula(paste("Surv(Month, DEATH == 'Dead') ~", input$surv_group))
+    fit <- survfit(formula, data = dig)
     
-    output$KaplanMeier <- renderPlot({
-      survivalCVD <- survfit(Surv(Month, DEATH == 1 | DEATH == "Dead") ~ TRTMT + CVD, data = dig)
-    
-    plot(survivalCVD, xlab = "Month", ylab = "Survival prob",
-         main = "Kaplan Meier Curve by Treatment Group and CVD",
-         col = c("#b320d7", "#f7cd55", "#b320d7", "#f7cd55"),
-         lty = c(1, 1, 2, 2), lwd = 2)
+    plot(fit, xlab = "Month", ylab = "Survival prob",
+         main = paste("Kaplan Meier Curve by", input$surv_group),
+         col = c("#b320d7", "#f7cd55"), lwd = 2)
     
     legend("bottomleft",
-           legend = c("Placebo, No CVD", "Placebo, CVD", "Digoxin, No CVD", "Digoxin, CVD"),
-           col = c("#b320d7", "#f7cd55", "#b320d7", "#f7cd55"),
-           lty = c(1, 1, 2, 2), lwd = 2)
-    })
-    
-    output$LinearModel <- renderPlot({
-      ggplot(dig, aes(x = SYSBP, y = DIABP)) +
+           legend = paste(input$surv_group, "=", levels(dig[[input$surv_group]])),
+           col = c("#b320d7", "#f7cd55"), lwd = 2)
+  })
+  
+  output$LinearModel <- renderPlot({
+    ggplot(dig, aes(x = SYSBP, y = DIABP)) +
       geom_point(alpha=0.5, colour = "#b320d7") +
       geom_smooth(method = "lm", colour = "#f7cd55") +
       labs(title = "Systolic vs Diastolic Blood Pressure",
            x = "Systolic BP", y = "Diastolic BP")
-    })
-
+  })
+  
 }
 
 
