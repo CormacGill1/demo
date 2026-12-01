@@ -212,6 +212,21 @@ server <- function(input, output) {
     legend("bottomleft",
            legend = paste(input$surv_group, "=", levels(dig[[input$surv_group]])),
            col = c("#b320d7", "#f7cd55"), lwd = 2)
+    abline(v = input$surv_month, lty = 2, col = "grey40")
+  
+  })
+  
+  output$SurvivalAtMonth <- renderTable({
+    formula <- as.formula(paste("Surv(Month, DEATH == 'Dead') ~", input$surv_group))
+    fit <- survfit(formula, data = dig)
+    
+    s <- summary(fit, times = input$surv_month, extend = TRUE)
+    
+    data.frame(
+      Group = s$strata,
+      At_risk = s$n.risk,
+      Survival_percent = round(s$surv * 100, 1)
+    )
   })
   
   output$LinearModel <- renderPlot({
