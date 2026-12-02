@@ -221,29 +221,32 @@ server <- function(input, output) {
   }) 
   output$KaplanMeier <- renderPlot({
     formula <- as.formula(paste("Surv(Month, DEATH == 'Dead') ~", input$surv_group))
-    fit <- survfit(formula, data = surv_data())
+    fit <- survfit(formula, data = dig)
+    fit_user = survfit(Surv(Month, DEATH == "Dead") ~ 1, data = surv_data())
     
-    plot(fit, xlab = "Month", ylab = "Survival prob",
+    plot(fit, xlab = "Month", ylab = "Probability of Survival",
          main = paste("Kaplan Meier Curve by", input$surv_group),
          col = c("#b320d7", "#f7cd55"), lwd = 2)
-    
+    lines(fit_user, col = "#2a9d8f", lwd = 3)
     legend("bottomleft",
-           legend = names(fit$strata),
-           col = c("#b320d7", "#f7cd55"), lwd = 2)
+           legend = c(names(fit$strata), "Your selection"),
+           col = c("#b320d7", "#f7cd55", "#2a9d8f"), lwd = 2)
     abline(v = input$surv_month, lty = 4, col = "red")
   
   })
   
   output$SurvivalAtMonth <- renderTable({
     formula <- as.formula(paste("Surv(Month, DEATH == 'Dead') ~", input$surv_group))
-    fit <- survfit(formula, data = surv_data())
+    fit <- survfit(formula, data = dig)
+    fit_user = survfit(Surv(Month, DEATH == "Dead") ~ 1, data = surv_data())
     
     s <- summary(fit, times = input$surv_month, extend = TRUE)
+    s_user = summary(fit_user, times = input$surv_month, extend = TRUE)
     
     data.frame(
-      Group = s$strata,
-      At_risk = s$n.risk,
-      Survival_percent = round(s$surv * 100, 1)
+      Group = c(as.character(s$strata), "Your selection"),
+      At_risk = c(s$n.risk, s_user$n.risk),
+      Survival_percent = round(c(s$surv, s_user$surv) * 100, 1)
     )
   })
   
