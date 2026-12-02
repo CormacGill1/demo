@@ -132,7 +132,7 @@ ui <- navbarPage("DIG Data",
                               selectInput("surv_group", "Compare survival by:",
                                           choices = c("TRTMT", "SEX", "HYPERTEN", "CVD", "WHF", "DIG", "HOSP")),
                               sliderInput("surv_month", "Choose a month:", min = 0, max = max(dig$Month), value = 0, step = 1, animate = animationOptions (interval = 500)),
-                              radioButtons(inputId = "surv_sex", label = "Sex:", choices = c("All", "Male", "Female")),
+                              radioButtons(inputId = "surv_sex", label = "Sex:", choices = c("Male", "Female")),
                               radioButtons(inputId = "surv_trtmt", label = "Treatment:", choices = c("All", "Placebo", "Digoxin")),
                               radioButtons(inputId = "surv_hyperten", label = "History of Hipertension:", choices = c("All", "No", "Yes")),
                               radioButtons(inputId = "surv_cvd", label = "Hospitalised for CVD:", choices = c("All", "No", "Yes")),
@@ -210,18 +210,18 @@ server <- function(input, output) {
   })
   surv_data = reactive({
     dig %>%
-      filter(input$surv_sex == "ALL" | SEX == input$surv_sex, 
-             input$surv_trtmt == "ALL" | TRTMT == input$surv_trtmt,
-             input$surv_hyperten == "ALL" | HYPERTEN == input$surv_hyperten,
-             input$surv_cvd == "ALL" | CVD == input$surv_cvd,
-             input$surv_whf == "ALL" | WHF == input$surv_whf,
-             input$surv_dig == "ALL" | DIG == input$surv_dig,
-             input$surv_hosp == "ALL" | HOSP == input$surv_hosp,
+      filter(input$surv_sex == "All" | SEX == input$surv_sex, 
+             input$surv_trtmt == "All" | TRTMT == input$surv_trtmt,
+             input$surv_hyperten == "All" | HYPERTEN == input$surv_hyperten,
+             input$surv_cvd == "All" | CVD == input$surv_cvd,
+             input$surv_whf == "All" | WHF == input$surv_whf,
+             input$surv_dig == "All" | DIG == input$surv_dig,
+             input$surv_hosp == "All" | HOSP == input$surv_hosp,
              AGE >= input$surv_age[1], AGE <= input$surv_age[2])
   }) 
   output$KaplanMeier <- renderPlot({
     formula <- as.formula(paste("Surv(Month, DEATH == 'Dead') ~", input$surv_group))
-    fit <- survfit(formula, data = dig)
+    fit <- survfit(formula, data = surv_data())
     
     plot(fit, xlab = "Month", ylab = "Survival prob",
          main = paste("Kaplan Meier Curve by", input$surv_group),
