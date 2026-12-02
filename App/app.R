@@ -131,8 +131,7 @@ ui <- navbarPage("DIG Data",
                             sidebarPanel(
                               selectInput("surv_group", "Compare survival by:",
                                           choices = c("TRTMT", "SEX", "HYPERTEN", "CVD", "WHF", "DIG", "HOSP")),
-                              sliderInput("surv_month", "Choose a month:",
-                                          min = 0, max = max(dig$Month), value = 12)
+                              sliderInput("surv_month", "Choose a month:", min = 0, max = max(dig$Month), value = 0, step = 1, animate = animationOptions (interval = 500))
                             ),
                             mainPanel(
                               plotOutput("KaplanMeier"),
@@ -212,7 +211,7 @@ server <- function(input, output) {
     legend("bottomleft",
            legend = paste(input$surv_group, "=", levels(dig[[input$surv_group]])),
            col = c("#b320d7", "#f7cd55"), lwd = 2)
-    abline(v = input$surv_month, lty = 2, col = "grey40")
+    abline(v = input$surv_month, lty = 4, col = "red")
   
   })
   
