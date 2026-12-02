@@ -227,10 +227,17 @@ server <- function(input, output) {
     plot(fit, xlab = "Month", ylab = "Probability of Survival",
          main = paste("Kaplan Meier Curve by", input$surv_group),
          col = c("#b320d7", "#f7cd55"), lwd = 2)
-    lines(fit_user, col = "#2a9d8f", lwd = 3)
-    legend("bottomleft",
-           legend = c(names(fit$strata), "Your selection"),
-           col = c("#b320d7", "#f7cd55", "#2a9d8f"), lwd = 2)
+    if (nrow(surv_data()) < nrow(dig)) {
+      lines(fit_user, col = "#2a9d8f", lwd = 3, conf.int = FALSE)
+      legend("bottomleft",
+             legend = c(names(fit$strata), "Your selection"),
+             col = c("#b320d7", "#f7cd55", "#2a9d8f"), lwd = 2)
+    } else {
+      legend("bottomleft", 
+             legend = names(fit$strata),
+             col = c("#b320d7", "#f7cd55"), lwd =2)
+    }
+    
     abline(v = input$surv_month, lty = 4, col = "red")
   
   })
@@ -243,11 +250,19 @@ server <- function(input, output) {
     s <- summary(fit, times = input$surv_month, extend = TRUE)
     s_user = summary(fit_user, times = input$surv_month, extend = TRUE)
     
-    data.frame(
-      Group = c(as.character(s$strata), "Your selection"),
-      At_risk = c(s$n.risk, s_user$n.risk),
-      Survival_percent = round(c(s$surv, s_user$surv) * 100, 1)
-    )
+    results = data.frame(
+      Group = as.character(s$strata),
+      At_risk = s$n.risk,
+      Survival_percent = round(s$surv * 100, 1))
+  
+    if (nrow(surv_data()) < nrow(dig)) {
+      results = rbind(results, data.frame(
+        Group = "Your selection",
+        At_risk = s_user$n.risk,
+        Survival_percent = round(s_user$surv * 100, 1)
+      ))
+    }
+  results
   })
   
   output$LinearModel <- renderPlot({
