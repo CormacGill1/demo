@@ -216,19 +216,19 @@ server <- function(input, output) {
       labs(title = "Scatter Plot of chosen variables")
     } else {
       ggplot(dig, aes(x= .data [[input$X_Variable]], y = .data[[input$Y_Variable]],
-                      colour = .data[[input$Reg_group]])) +
+                      colour = .data[[input$Reg_Group]])) +
         geom_point(alpha = 0.5, na.rm = TRUE) +
         geom_smooth (method = "lm", na.rm = TRUE) +
         scale_colour_manual(values = c("#b320d7", "#f7cd55")) +
-        labs(title = paste("Scatter Plot", input$Reg_group))
+        labs(title = paste("Scatter Plot", input$Reg_Group))
     }
   })
   output$RegressionOutput = renderPrint ({
     req(input$X_Variable, input$Y_Variable)
-    if (input$Reg_group == "None") {
-      formula = as.formula(paste(input$Y_Variable, "~", input$X_Varible))
+    if (input$Reg_Group == "None") {
+      formula = as.formula(paste(input$Y_Variable, "~", input$X_Variable))
     } else {
-      formula = as.formula(paste(input$Y_Variable, "~", input$X_Varible, "*", input$Reg_Group))
+      formula = as.formula(paste(input$Y_Variable, "~", input$X_Variable, "*", input$Reg_Group))
     }
   
     summary(lm(formula, data =dig))
