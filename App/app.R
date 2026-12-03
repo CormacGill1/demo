@@ -124,7 +124,7 @@ ui <- navbarPage("DIG Data",
                             
                             # Show a plot of the generated distribution
                             mainPanel(
-                              plotOutput("ScatterPlot"),
+                              plotlyOutput("ScatterPlot"),
                               
                               verbatimTextOutput("RegressionOutput")
                             )
@@ -212,21 +212,22 @@ server <- function(input, output) {
     datatable(summary_df, options = list(pageLength = 5))
   })
   
-  output$ScatterPlot <- renderPlot({
+  output$ScatterPlot <- renderPlotly({
     req(input$X_Variable, input$Y_Variable)
     if (input$Reg_Group == "None") {
-      ggplot(dig, aes(x = .data[[input$X_Variable]], y = .data[[input$Y_Variable]])) +
-    
+      p <- ggplot(dig, aes(x = .data[[input$X_Variable]], y = .data[[input$Y_Variable]])) +
       geom_point(colour = "purple", na.rm = TRUE)+
       geom_smooth(method = "lm", colour = "#f7cd55", na.rm = TRUE)+
       labs(title = "Scatter Plot of chosen variables")
+      ggplotly(p)
     } else {
-      ggplot(dig, aes(x= .data [[input$X_Variable]], y = .data[[input$Y_Variable]],
+     p <- ggplot(dig, aes(x= .data [[input$X_Variable]], y = .data[[input$Y_Variable]],
                       colour = .data[[input$Reg_Group]])) +
         geom_point(alpha = 0.5, na.rm = TRUE) +
         geom_smooth (method = "lm", na.rm = TRUE) +
         scale_colour_manual(values = c("#b320d7", "#f7cd55")) +
         labs(title = paste("Scatter Plot", input$Reg_Group))
+     ggplotly(p)
     }
   })
   output$RegressionOutput = renderPrint ({
