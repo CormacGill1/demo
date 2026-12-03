@@ -111,7 +111,9 @@ ui <- navbarPage("DIG Data",
                               selectInput("Y_Variable", "Y Variable:",
                                           choices = names(dig)[sapply(dig, is.numeric)]),
                               selectInput("X_Variable", "X Variable:",
-                                          choices = names(dig)[sapply(dig, is.numeric)])
+                                          choices = names(dig)[sapply(dig, is.numeric)]),
+                              selectInput("Reg_Group", "Compare by Group:",
+                                          choices = c("None", "TRTMT", "HYPERTEN", "SEX"))
                               
                             ),
                             
@@ -206,15 +208,29 @@ server <- function(input, output) {
   
   output$ScatterPlot <- renderPlot({
     req(input$X_Variable, input$Y_Variable)
-    ggplot(dig, aes(x = .data[[input$X_Variable]], y = .data[[input$Y_Variable]]))+
+    if (input$Reg_Group == "None") {
+      ggplot(dig, aes(x = .data[[input$X_Variable]], y = .data[[input$Y_Variable]])) +
+    
       geom_point(colour = "purple", na.rm = TRUE)+
       geom_smooth(method = "lm", colour = "#f7cd55", na.rm = TRUE)+
       labs(title = "Scatter Plot of chosen variables")
+    } else {
+      ggplot(dig, aes(x= .data [[input$X_Variable]], y = .data[[input$Y_Variable]],
+                      colour = .data[[input$Reg_group]])) +
+        geom_point(alpha = 0.5, na.rm = TRUE) +
+        geom_smooth (method = "lm", na.rm = TRUE) +
+        scale_colour_manual(values = c("#b320d7", "#f7cd55")) +
+        labs(title = paste("Scatter Plot", input$Reg_group))
+    }
   })
-  output$RegressionOutput = renderPrint({
+  output$RegressionOutput = renderPrint ({
     req(input$X_Variable, input$Y_Variable)
-    formula = as.formula(paste(input$Y_Variable, "~",
-                               input$X_Variable))
+    if (input$Reg_group == "None") {
+      formula = as.formula(paste(input$Y_Variable, "~", input$X_Varible))
+    } else {
+      formula = as.formula(paste(input$Y_Variable, "~", input$X_Varible, "*", input$Reg_Group))
+    }
+  
     summary(lm(formula, data =dig))
   })
   surv_data = reactive({
