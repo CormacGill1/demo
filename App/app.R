@@ -117,7 +117,9 @@ ui <- navbarPage("DIG Data",
                             
                             # Show a plot of the generated distribution
                             mainPanel(
-                              plotOutput("ScatterPlot")
+                              plotOutput("ScatterPlot"),
+                              
+                              verbatimTextOutput("RegressionOutput")
                             )
                           )
                           
@@ -206,7 +208,14 @@ server <- function(input, output) {
     req(input$X_Variable, input$Y_Variable)
     ggplot(dig, aes(x = .data[[input$X_Variable]], y = .data[[input$Y_Variable]]))+
       geom_point(colour = "purple", na.rm = TRUE)+
+      geom_smooth(method = "lm", colour = "#f7cd55", na.rm = TRUE)+
       labs(title = "Scatter Plot of chosen variables")
+  })
+  output$RegressionOutput = renderPrint({
+    req(input$X_Variable, input$Y_Variable)
+    formula = as.formula(paste(input$Y_Variable, "~",
+                               input$X_Variable))
+    summary(lm(formula, data =dig))
   })
   surv_data = reactive({
     dig %>%
