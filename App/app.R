@@ -42,7 +42,8 @@ ui <- navbarPage("DIG Data",
                               p("This app can be used to explore the DIG dataset. The DIG dataset contains the data from the DIG trial which was done to examine the safety and efficacy of Digoxin in treating patients with congestive heart failure in sinus rhythm.
                                 The table to the right shows the variables contained in the dataset. The Summary Statistics tab allows the user to look at the summary statistics of a chosen variablle.
                                 The Variable Distributions tab allows the user to look at the histogram of a chosen variable's distribution. They can also use a bar plot for the count of factor variables.
-                                ")
+                                We chose to use only the variables we used for the previous assignment which used DIG as we felt these were the most relevant and if
+                                we used all the variables in the dataset it would involve a lot of searching for variables for the user when using the app.")
                             ),
                             mainPanel(
                               DT :: dataTableOutput("dataDisplay")
@@ -80,7 +81,7 @@ ui <- navbarPage("DIG Data",
                             # Show a plot of the generated distribution
                             mainPanel(
                               plotOutput("distPlot"),
-                              plotOutput("BarPlot")
+                              plotlyOutput("BarPlot")
                             )
                           )
                  ),
@@ -173,11 +174,12 @@ server <- function(input, output) {
          main = 'Histogram of Chosen Variable')
   })
   
-  output$BarPlot <- renderPlot({
+  output$BarPlot <- renderPlotly({
     req(input$BarChartVariable)
-    ggplot(dig, aes(x = .data[[input$BarChartVariable]]))+
+    p <- ggplot(dig, aes(x = .data[[input$BarChartVariable]]))+
       geom_bar(fill = "purple",colour = "black", na.rm = TRUE)+
       labs(title = "Bar Plot of chosen variable")
+    ggplotly(p)
   })
   
   
