@@ -5,6 +5,7 @@ library(tidyverse)
 library(DT)
 library(survival)
 library(plotly)
+library(bslib)
 # I only selected the variables from our previous assignment but we can change this to include all the others maybe
 # just picking these for now
 dig <- read.csv("DIG.csv") %>%
@@ -35,10 +36,16 @@ dig <-dig %>%
 
 # UI
 ui <- navbarPage("DIG Data",
+                 theme = bs_theme(
+                   primary = "#b320d7",
+                   base_font = font_google("Poppins"),
+                   "navbar-bg" = "#b320d7"
+                 ),
                  
                  tabPanel("Data Info Tab",
                           sidebarLayout(
-                            sidebarPanel(
+                            sidebarPanel(style = "background-color: #f6ecfa;", 
+                                         h3("Welcome to the DIG app by Cormac and Raquel"),
                               p("This app can be used to explore the DIG dataset. The DIG dataset contains the data from the DIG trial which was done to examine the safety and efficacy of Digoxin in treating patients with congestive heart failure in sinus rhythm.
                                 The table to the right shows the variables contained in the dataset. The Summary Statistics tab allows the user to look at the summary statistics of a chosen variablle.
                                 The Variable Distributions tab allows the user to look at the histogram of a chosen variable's distribution. They can also use a bar plot for the count of factor variables.
@@ -296,10 +303,11 @@ server <- function(input, output) {
       ))
     }
   results
-  output$LogRank = renderPrint({
-    formula = as.formula(paste("Surv(Month, DEATH == "Dead") ~", input$surv_group))
-    survdiff(formula, data = dig)
   })
+  output$LogRank = renderPrint({
+    formula = as.formula(paste("Surv(Month, DEATH == 'Dead') ~", input$surv_group))
+    survdiff(formula, data = dig)
+
   })
   
   output$LinearModel <- renderPlot({
