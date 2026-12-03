@@ -80,7 +80,7 @@ ui <- navbarPage("DIG Data",
                             
                             # Show a plot of the generated distribution
                             mainPanel(
-                              plotOutput("distPlot"),
+                              plotlyOutput("distPlot"),
                               plotlyOutput("BarPlot")
                             )
                           )
@@ -163,15 +163,14 @@ ui <- navbarPage("DIG Data",
 # Server
 server <- function(input, output) {
   
-  output$distPlot <- renderPlot({
+  output$distPlot <- renderPlotly({
     req(input$HistogramVariable)
     x    <- dig[[input$HistogramVariable]]
-    bins <- seq(min(x, na.rm = TRUE), max(x, na.rm = TRUE), length.out = input$bins + 1)
-    
-    # draw the histogram with the specified number of bins
-    hist(x, breaks = bins, col = 'Purple', border = 'black',
-         xlab = input$HistogramVariable,
-         main = 'Histogram of Chosen Variable')
+    p <- ggplot(dig, aes(x = .data[[input$HistogramVariable]]))+
+      geom_histogram(bins = input$bins, fill = "purple", colour = "black", na.rm = TRUE)+
+      labs(title = "Histogram of Chosen Variable")
+    ggplotly(p)
+ 
   })
   
   output$BarPlot <- renderPlotly({
