@@ -38,7 +38,10 @@ ui <- navbarPage("DIG Data",
                  tabPanel("Data Info Tab",
                           sidebarLayout(
                             sidebarPanel(
-                              p("This app can be used to explore the DIG dataset. The DIG dataset contains the data from the DIG trial which was done to examine the safety and efficacy of Digoxin in treating patients with congestive heart failure in sinus rhythm.")
+                              p("This app can be used to explore the DIG dataset. The DIG dataset contains the data from the DIG trial which was done to examine the safety and efficacy of Digoxin in treating patients with congestive heart failure in sinus rhythm.
+                                The table to the right shows the variables contained in the dataset. The Summary Statistics tab allows the user to look at the summary statistics of a chosen variablle.
+                                The Variable Distributions tab allows the user to look at the histogram of a chosen variable's distribution. They can also use a bar plot for the count of factor variables.
+                                ")
                             ),
                             mainPanel(
                               DT :: dataTableOutput("dataDisplay")
