@@ -148,7 +148,8 @@ ui <- navbarPage("DIG Data",
                             
                             mainPanel(
                               plotOutput("KaplanMeier"),
-                              tableOutput("SurvivalAtMonth")
+                              tableOutput("SurvivalAtMonth"),
+                              verbatimTextOutput("LogRank")
                             )
                           )
                  )
@@ -288,6 +289,10 @@ server <- function(input, output) {
       ))
     }
   results
+  output$LogRank = renderPrint({
+    formula = as.formula(paste("Surv(Month, DEATH == "Dead") ~", input$surv_group))
+    survdiff(formula, data = dig)
+  })
   })
   
   output$LinearModel <- renderPlot({
