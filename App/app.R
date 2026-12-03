@@ -4,6 +4,7 @@ library(shiny)
 library(tidyverse)
 library(DT)
 library(survival)
+library(plotly)
 # I only selected the variables from our previous assignment but we can change this to include all the others maybe
 # just picking these for now
 dig <- read.csv("DIG.csv") %>%
@@ -38,7 +39,11 @@ ui <- navbarPage("DIG Data",
                  tabPanel("Data Info Tab",
                           sidebarLayout(
                             sidebarPanel(
-                              p("This app can be used to explore the DIG dataset. The DIG dataset contains the data from the DIG trial which was done to examine the safety and efficacy of Digoxin in treating patients with congestive heart failure in sinus rhythm.")
+                              p("This app can be used to explore the DIG dataset. The DIG dataset contains the data from the DIG trial which was done to examine the safety and efficacy of Digoxin in treating patients with congestive heart failure in sinus rhythm.
+                                The table to the right shows the variables contained in the dataset. The Summary Statistics tab allows the user to look at the summary statistics of a chosen variablle.
+                                The Variable Distributions tab allows the user to look at the histogram of a chosen variable's distribution. They can also use a bar plot for the count of factor variables.
+                                We chose to use only the variables we used for the previous assignment which used DIG as we felt these were the most relevant and if
+                                we used all the variables in the dataset it would involve a lot of searching for variables for the user when using the app.")
                             ),
                             mainPanel(
                               DT :: dataTableOutput("dataDisplay")
@@ -75,8 +80,8 @@ ui <- navbarPage("DIG Data",
                             
                             # Show a plot of the generated distribution
                             mainPanel(
-                              plotOutput("distPlot"),
-                              plotOutput("BarPlot")
+                              plotlyOutput("distPlot"),
+                              plotlyOutput("BarPlot")
                             )
                           )
                  ),
@@ -97,7 +102,7 @@ ui <- navbarPage("DIG Data",
                             
                             # Show a plot of the generated distribution
                             mainPanel(
-                              plotOutput("BoxPlot")
+                              plotlyOutput("BoxPlot")
                             )
                           )
                           
@@ -119,7 +124,7 @@ ui <- navbarPage("DIG Data",
                             
                             # Show a plot of the generated distribution
                             mainPanel(
-                              plotOutput("ScatterPlot"),
+                              plotlyOutput("ScatterPlot"),
                               
                               verbatimTextOutput("RegressionOutput")
                             )
@@ -138,7 +143,7 @@ ui <- navbarPage("DIG Data",
                               sliderInput("surv_month", "Choose a month:", min = 0, max = max(dig$Month), value = 0, step = 1, animate = animationOptions (interval = 500)),
                               radioButtons(inputId = "surv_sex", label = "Sex:", choices = c("All", "Male", "Female")),
                               radioButtons(inputId = "surv_trtmt", label = "Treatment:", choices = c("All", "Placebo", "Digoxin")),
-                              radioButtons(inputId = "surv_hyperten", label = "History of Hipertension:", choices = c("All", "No", "Yes")),
+                              radioButtons(inputId = "surv_hyperten", label = "History of Hypertension:", choices = c("All", "No", "Yes")),
                               radioButtons(inputId = "surv_cvd", label = "Hospitalised for CVD:", choices = c("All", "No", "Yes")),
                               radioButtons(inputId = "surv_whf", label = "Hospitalised for Worsening Heart failure:", choices = c("All", "No", "Yes")),
                               radioButtons(inputId = "surv_dig", label = "Previous digoxin use:", choices = c("All", "No", "Yes")),
@@ -159,30 +164,31 @@ ui <- navbarPage("DIG Data",
 # Server
 server <- function(input, output) {
   
-  output$distPlot <- renderPlot({
+  output$distPlot <- renderPlotly({
     req(input$HistogramVariable)
     x    <- dig[[input$HistogramVariable]]
-    bins <- seq(min(x, na.rm = TRUE), max(x, na.rm = TRUE), length.out = input$bins + 1)
-    
-    # draw the histogram with the specified number of bins
-    hist(x, breaks = bins, col = 'Purple', border = 'black',
-         xlab = input$HistogramVariable,
-         main = 'Histogram of Chosen Variable')
+    p <- ggplot(dig, aes(x = .data[[input$HistogramVariable]]))+
+      geom_histogram(bins = input$bins, fill = "purple", colour = "black", na.rm = TRUE)+
+      labs(title = "Histogram of Chosen Variable")
+    ggplotly(p)
+ 
   })
   
-  output$BarPlot <- renderPlot({
+  output$BarPlot <- renderPlotly({
     req(input$BarChartVariable)
-    ggplot(dig, aes(x = .data[[input$BarChartVariable]]))+
+    p <- ggplot(dig, aes(x = .data[[input$BarChartVariable]]))+
       geom_bar(fill = "purple",colour = "black", na.rm = TRUE)+
       labs(title = "Bar Plot of chosen variable")
+    ggplotly(p)
   })
   
   
-  output$BoxPlot <- renderPlot({
+  output$BoxPlot <- renderPlotly({
     req(input$X_VariableBoxPlot, input$Y_VariableBoxPlot)
-    ggplot(dig, aes(x = .data[[input$X_VariableBoxPlot]], y = .data[[input$Y_VariableBoxPlot]]))+
+    p <-ggplot(dig, aes(x = .data[[input$X_VariableBoxPlot]], y = .data[[input$Y_VariableBoxPlot]]))+
       geom_boxplot(colour = "purple", na.rm = TRUE)+
       labs(title = "Box Plot of chosen variables")
+    ggplotly(p)
   })
   
   
@@ -207,21 +213,22 @@ server <- function(input, output) {
     datatable(summary_df, options = list(pageLength = 5))
   })
   
-  output$ScatterPlot <- renderPlot({
+  output$ScatterPlot <- renderPlotly({
     req(input$X_Variable, input$Y_Variable)
     if (input$Reg_Group == "None") {
-      ggplot(dig, aes(x = .data[[input$X_Variable]], y = .data[[input$Y_Variable]])) +
-    
+      p <- ggplot(dig, aes(x = .data[[input$X_Variable]], y = .data[[input$Y_Variable]])) +
       geom_point(colour = "purple", na.rm = TRUE)+
       geom_smooth(method = "lm", colour = "#f7cd55", na.rm = TRUE)+
       labs(title = "Scatter Plot of chosen variables")
+      ggplotly(p)
     } else {
-      ggplot(dig, aes(x= .data [[input$X_Variable]], y = .data[[input$Y_Variable]],
+     p <- ggplot(dig, aes(x= .data [[input$X_Variable]], y = .data[[input$Y_Variable]],
                       colour = .data[[input$Reg_Group]])) +
         geom_point(alpha = 0.5, na.rm = TRUE) +
         geom_smooth (method = "lm", na.rm = TRUE) +
         scale_colour_manual(values = c("#b320d7", "#f7cd55")) +
         labs(title = paste("Scatter Plot", input$Reg_Group))
+     ggplotly(p)
     }
   })
   output$RegressionOutput = renderPrint ({
