@@ -4,6 +4,7 @@ library(shiny)
 library(tidyverse)
 library(DT)
 library(survival)
+library(plotly)
 # I only selected the variables from our previous assignment but we can change this to include all the others maybe
 # just picking these for now
 dig <- read.csv("DIG.csv") %>%
@@ -100,7 +101,7 @@ ui <- navbarPage("DIG Data",
                             
                             # Show a plot of the generated distribution
                             mainPanel(
-                              plotOutput("BoxPlot")
+                              plotlyOutput("BoxPlot")
                             )
                           )
                           
@@ -180,11 +181,12 @@ server <- function(input, output) {
   })
   
   
-  output$BoxPlot <- renderPlot({
+  output$BoxPlot <- renderPlotly({
     req(input$X_VariableBoxPlot, input$Y_VariableBoxPlot)
-    ggplot(dig, aes(x = .data[[input$X_VariableBoxPlot]], y = .data[[input$Y_VariableBoxPlot]]))+
+    p <-ggplot(dig, aes(x = .data[[input$X_VariableBoxPlot]], y = .data[[input$Y_VariableBoxPlot]]))+
       geom_boxplot(colour = "purple", na.rm = TRUE)+
       labs(title = "Box Plot of chosen variables")
+    ggplotly(p)
   })
   
   
